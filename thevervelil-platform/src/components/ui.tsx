@@ -55,9 +55,9 @@ export function Button({
 }
 
 interface InputProps {
-  label: string
+  label?: string
   type?: string
-  name: string
+  name?: string
   value: string
   placeholder?: string
   required?: boolean
@@ -69,9 +69,11 @@ interface InputProps {
 export function Input({ label, type = 'text', name, value, placeholder, required, error, className, onChange }: InputProps) {
   return (
     <div className={className}>
-      <label htmlFor={name} className="block text-sm font-medium text-[#9ca3af] mb-1.5">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
+      {label && (
+        <label htmlFor={name} className="block text-sm font-medium text-[#9ca3af] mb-1.5">
+          {label} {required && <span className="text-red-500">*</span>}
+        </label>
+      )}
       <input
         type={type}
         id={name}
@@ -90,8 +92,8 @@ export function Input({ label, type = 'text', name, value, placeholder, required
 }
 
 interface SelectProps {
-  label: string
-  name: string
+  label?: string
+  name?: string
   value: string
   options: { value: string; label: string }[]
   placeholder?: string
@@ -105,9 +107,11 @@ interface SelectProps {
 export function Select({ label, name, value, options, placeholder, required, error, className, onChange, disabled }: SelectProps) {
   return (
     <div className={className}>
-      <label htmlFor={name} className="block text-sm font-medium text-[#9ca3af] mb-1.5">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
+      {label && (
+        <label htmlFor={name} className="block text-sm font-medium text-[#9ca3af] mb-1.5">
+          {label} {required && <span className="text-red-500">*</span>}
+        </label>
+      )}
       <select
         id={name}
         name={name}

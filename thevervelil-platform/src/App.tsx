@@ -7,6 +7,10 @@ import RegisterPage from './pages/Register'
 import DashboardPage from './pages/Dashboard'
 import ProfilePage from './pages/Profile'
 import RequestBranchPage from './pages/RequestBranch'
+import DirectoryPage from './pages/Directory'
+import PersonPage from './pages/Person'
+import TreePage from './pages/Tree'
+import RelationshipPage from './pages/Relationship'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -65,7 +69,10 @@ function App() {
             <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
             <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
             <Route path="/request-branch" element={<PrivateRoute><RequestBranchPage /></PrivateRoute>} />
-            <Route path="/directory" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
+            <Route path="/directory" element={<PrivateRoute><DirectoryPage /></PrivateRoute>} />
+            <Route path="/person/:id" element={<PrivateRoute><PersonPage /></PrivateRoute>} />
+            <Route path="/tree/:id?" element={<PrivateRoute><TreePage /></PrivateRoute>} />
+            <Route path="/relationship" element={<PrivateRoute><RelationshipPage /></PrivateRoute>} />
           </Routes>
         </Layout>
       </AuthProvider>

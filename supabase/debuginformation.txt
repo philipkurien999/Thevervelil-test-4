@@ -1,0 +1,76 @@
+Error: Failed to run sql query: ERROR: 42883: function min(uuid) does not exist LINE 9: DELETE FROM branch WHERE id NOT IN (SELECT MIN(id) FROM branch GROUP BY name); ^ HINT: No function matches the given name and argument types. You might need to add explicit type casts.
+
+Summary of the error
+Postgres is complaining because MIN() is being used on a uuid column: MIN(id) where id has type uuid. Aggregate MIN() for uuid is not defined in PostgreSQL, so the query fails with “function min(uuid) does not exist”.
+
+You need to choose a deterministic way to pick one row per group that can be compared/ordered. Common options:
+
+If you want the row with the earliest or latest timestamp, use MIN/MAX on a timestamp column and keep the corresponding id.
+If you want an arbitrary but stable selection, use the smallest/largest value of a sortable column (e.g., created_at, updated_at, or an integer sequence).
+If you want to pick the "first" row by lexicographic order of the uuid string, cast the uuid to text and use MIN(id::text) (but that returns text, not uuid, so you must cast back).
+Use DISTINCT ON or a window function (row_number()) to pick one row per group and delete the others.
+Below are safe alternatives. Pick the one that matches your intended semantics.
+
+If you have a timestamp column (recommended: keep the earliest created row per name) Assumes table branch has "created_at" (replace with actual column). SQL (delete rows that are not the earliest created row per name):
+SQL Query
+
+
+
+DELETE FROM branch
+WHERE id IN (
+  SELECT id FROM (
+    SELECT id,
+           ROW_NUMBER() OVER (PARTITION BY name ORDER BY created_at ASC, id) AS rn
+    FROM branch
+  ) t
+  WHERE t.rn > 1
+);
+
+Validation: This uses a window function to mark duplicates and deletes rows where row_number > 1. Works for uuid id.
+
+If you want to keep the row with the lexicographically smallest uuid (less recommended)
+SQL Query
+
+
+
+DELETE FROM branch
+WHERE id IN (
+  SELECT id FROM (
+    SELECT id,
+           ROW_NUMBER() OVER (PARTITION BY name ORDER BY id::text ASC) AS rn
+    FROM branch
+  ) t
+  WHERE t.rn > 1
+);
+
+Note: Casting id::text lets you order UUIDs lexicographically and avoid using MIN(uuid).
+
+If you have a numeric or serial primary key alternative (e.g., seq_id) you can use MIN(seq_id)
+SQL Query
+
+
+
+DELETE FROM branch
+WHERE id NOT IN (
+  SELECT MIN(id) -- only works if id is numeric
+  FROM branch
+  GROUP BY name
+);
+
+But this only works if id is numeric (integer). Do not use this when id is uuid.
+
+Using DISTINCT ON (another concise approach) Keeps the first row per name ordered by created_at:
+SQL Query
+
+
+
+DELETE FROM branch
+WHERE id NOT IN (
+  SELECT id FROM (
+    SELECT DISTINCT ON (name) id
+    FROM branch
+    ORDER BY name, created_at ASC, id
+  ) s
+);
+
+

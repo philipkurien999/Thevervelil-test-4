@@ -20,6 +20,8 @@ export default function Layout({ children }: LayoutProps) {
   const navLinks = [
     { path: '/dashboard', label: 'Dashboard' },
     { path: '/directory', label: 'Directory' },
+    { path: '/tree', label: 'Tree' },
+    { path: '/relationship', label: 'Relationship' },
     { path: '/profile', label: 'Profile' },
   ]
 
